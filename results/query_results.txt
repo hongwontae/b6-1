@@ -1,0 +1,325 @@
+-- 무결성 제약 조건 확인
+PRAGMA foreign_keys = ON;
+
+-- 기본 조회 4개
+-- 전체 상품 정보를 조회한다.
+SELECT *
+FROM products;
+id  name    price    stock
+--  ------  -------  -----
+1   키보드     50000    100  
+2   마우스     30000    150  
+3   모니터     250000   30   
+4   헤드셋     80000    50   
+5   스피커     60000    40   
+6   웹캠      70000    35   
+7   USB 허브  20000    80   
+8   노트북     1200000  15   
+9   마우스패드   10000    200  
+10  마이크     90000    20   
+
+-- 가격이 50000원 이상인 상품을 조회한다.
+SELECT *
+FROM products
+WHERE price >= 50000;
+id  name  price    stock
+--  ----  -------  -----
+1   키보드   50000    100  
+3   모니터   250000   30   
+4   헤드셋   80000    50   
+5   스피커   60000    40   
+6   웹캠    70000    35   
+8   노트북   1200000  15   
+10  마이크   90000    20   
+
+-- 상품을 가격이 높은 순서대로 조회한다.
+SELECT *
+FROM products
+ORDER BY price DESC;
+id  name    price    stock
+--  ------  -------  -----
+8   노트북     1200000  15   
+3   모니터     250000   30   
+10  마이크     90000    20   
+4   헤드셋     80000    50   
+6   웹캠      70000    35   
+5   스피커     60000    40   
+1   키보드     50000    100  
+2   마우스     30000    150  
+7   USB 허브  20000    80   
+9   마우스패드   10000    200  
+
+-- 가격이 가장 높은 상품 5개를 조회한다.
+SELECT *
+FROM products
+ORDER BY price DESC
+LIMIT 5;
+id  name  price    stock
+--  ----  -------  -----
+8   노트북   1200000  15   
+3   모니터   250000   30   
+10  마이크   90000    20   
+4   헤드셋   80000    50   
+6   웹캠    70000    35   
+
+
+-- 조인 4개
+-- 주문한 회원의 이름과 주문 정보를 조회한다.
+SELECT
+    m.name,
+    o.id AS order_id,
+    o.status,
+    o.ordered_at
+FROM members AS m
+INNER JOIN orders AS o
+    ON m.id = o.member_id;
+name  order_id  status     ordered_at         
+----  --------  ---------  -------------------
+김민수   1         COMPLETED  2026-12-01 10:00:00
+이준호   2         COMPLETED  2026-12-02 11:00:00
+김민수   3         COMPLETED  2026-12-03 12:00:00
+박지훈   4         CANCELLED  2026-12-04 13:00:00
+최서연   5         COMPLETED  2026-12-05 14:00:00
+정유진   6         PENDING    2026-12-06 15:00:00
+강현우   7         COMPLETED  2026-12-07 16:00:00
+윤수빈   8         COMPLETED  2026-12-08 17:00:00
+장민재   9         PENDING    2026-12-09 18:00:00
+김민수   10        COMPLETED  2026-12-10 19:00:00
+이준호   11        COMPLETED  2026-12-11 20:00:00
+박지훈   12        PENDING    2026-12-12 21:00:00
+
+-- 주문 상세별 상품 이름, 수량, 구매 금액을 조회한다.
+SELECT
+    oi.order_id,
+    p.name AS product_name,
+    oi.quantity,
+    oi.unit_price,
+    oi.quantity * oi.unit_price AS total_price
+FROM order_items AS oi
+INNER JOIN products AS p
+    ON oi.product_id = p.id;
+order_id  product_name  quantity  unit_price  total_price
+--------  ------------  --------  ----------  -----------
+1         키보드           2         50000       100000     
+1         마우스           1         30000       30000      
+2         모니터           1         250000      250000     
+2         헤드셋           2         80000       160000     
+3         스피커           1         60000       60000      
+3         마우스           2         30000       60000      
+4         웹캠            1         70000       70000      
+5         USB 허브        3         20000       60000      
+5         마우스패드         2         10000       20000      
+6         노트북           1         1200000     1200000    
+7         키보드           1         50000       50000      
+7         마우스패드         2         10000       20000      
+8         헤드셋           1         80000       80000      
+8         스피커           2         60000       120000     
+9         모니터           1         250000      250000     
+10        마우스           3         30000       90000      
+10        USB 허브        2         20000       40000      
+11        웹캠            1         70000       70000      
+11        마우스패드         2         10000       20000      
+12        키보드           1         50000       50000      
+
+-- 주문 여부와 관계없이 모든 회원과 주문 정보를 조회한다.
+SELECT
+    m.id,
+    m.name,
+    o.id AS order_id,
+    o.status
+FROM members AS m
+LEFT JOIN orders AS o
+    ON m.id = o.member_id;
+id  name  order_id  status   
+--  ----  --------  ---------
+1   김민수   1         COMPLETED
+1   김민수   3         COMPLETED
+1   김민수   10        COMPLETED
+2   이준호   2         COMPLETED
+2   이준호   11        COMPLETED
+3   박지훈   4         CANCELLED
+3   박지훈   12        PENDING  
+4   최서연   5         COMPLETED
+5   정유진   6         PENDING  
+6   강현우   7         COMPLETED
+7   윤수빈   8         COMPLETED
+8   장민재   9         PENDING  
+9   임지우                      
+10  한도윤                      
+
+-- 회원, 주문, 상품, 주문 상세 정보를 한 번에 조회한다.
+SELECT
+    o.id AS order_id,
+    m.name AS member_name,
+    p.name AS product_name,
+    oi.quantity,
+    oi.unit_price,
+    oi.quantity * oi.unit_price AS total_price,
+    o.status,
+    o.ordered_at
+FROM orders AS o
+INNER JOIN members AS m
+    ON o.member_id = m.id
+INNER JOIN order_items AS oi
+    ON o.id = oi.order_id
+INNER JOIN products AS p
+    ON oi.product_id = p.id
+ORDER BY o.id, oi.id;
+order_id  member_name  product_name  quantity  unit_price  total_price  status     ordered_at         
+--------  -----------  ------------  --------  ----------  -----------  ---------  -------------------
+1         김민수          키보드           2         50000       100000       COMPLETED  2026-12-01 10:00:00
+1         김민수          마우스           1         30000       30000        COMPLETED  2026-12-01 10:00:00
+2         이준호          모니터           1         250000      250000       COMPLETED  2026-12-02 11:00:00
+2         이준호          헤드셋           2         80000       160000       COMPLETED  2026-12-02 11:00:00
+3         김민수          스피커           1         60000       60000        COMPLETED  2026-12-03 12:00:00
+3         김민수          마우스           2         30000       60000        COMPLETED  2026-12-03 12:00:00
+4         박지훈          웹캠            1         70000       70000        CANCELLED  2026-12-04 13:00:00
+5         최서연          USB 허브        3         20000       60000        COMPLETED  2026-12-05 14:00:00
+5         최서연          마우스패드         2         10000       20000        COMPLETED  2026-12-05 14:00:00
+6         정유진          노트북           1         1200000     1200000      PENDING    2026-12-06 15:00:00
+7         강현우          키보드           1         50000       50000        COMPLETED  2026-12-07 16:00:00
+7         강현우          마우스패드         2         10000       20000        COMPLETED  2026-12-07 16:00:00
+8         윤수빈          헤드셋           1         80000       80000        COMPLETED  2026-12-08 17:00:00
+8         윤수빈          스피커           2         60000       120000       COMPLETED  2026-12-08 17:00:00
+9         장민재          모니터           1         250000      250000       PENDING    2026-12-09 18:00:00
+10        김민수          마우스           3         30000       90000        COMPLETED  2026-12-10 19:00:00
+10        김민수          USB 허브        2         20000       40000        COMPLETED  2026-12-10 19:00:00
+11        이준호          웹캠            1         70000       70000        COMPLETED  2026-12-11 20:00:00
+11        이준호          마우스패드         2         10000       20000        COMPLETED  2026-12-11 20:00:00
+12        박지훈          키보드           1         50000       50000        PENDING    2026-12-12 21:00:00
+
+
+-- 집계 3개
+-- 모든 회원의 주문 기록 횟수를 조회한다.
+SELECT
+    m.id,
+    m.name,
+    COUNT(o.id) AS order_count
+FROM members AS m
+LEFT JOIN orders AS o
+    ON m.id = o.member_id
+GROUP BY m.id, m.name
+ORDER BY order_count DESC, m.id;
+id  name  order_count
+--  ----  -----------
+1   김민수   3          
+2   이준호   2          
+3   박지훈   2          
+4   최서연   1          
+5   정유진   1          
+6   강현우   1          
+7   윤수빈   1          
+8   장민재   1          
+9   임지우   0          
+10  한도윤   0          
+
+-- 완료된 주문을 기준으로 상품별 총 판매 수량을 조회한다.
+SELECT
+    p.id,
+    p.name,
+    SUM(oi.quantity) AS total_quantity
+FROM products AS p
+INNER JOIN order_items AS oi
+    ON p.id = oi.product_id
+INNER JOIN orders AS o
+    ON oi.order_id = o.id
+WHERE o.status = 'COMPLETED'
+GROUP BY p.id, p.name
+ORDER BY total_quantity DESC, p.id;
+id  name    total_quantity
+--  ------  --------------
+2   마우스     6             
+9   마우스패드   6             
+7   USB 허브  5             
+1   키보드     3             
+4   헤드셋     3             
+5   스피커     3             
+3   모니터     1             
+6   웹캠      1             
+
+-- 완료된 주문을 기준으로 상품별 평균 주문 수량을 조회한다.
+SELECT
+    p.id,
+    p.name,
+    AVG(oi.quantity) AS avg_quantity
+FROM products AS p
+INNER JOIN order_items AS oi
+    ON p.id = oi.product_id
+INNER JOIN orders AS o
+    ON oi.order_id = o.id
+WHERE o.status = 'COMPLETED'
+GROUP BY p.id, p.name;
+id  name    avg_quantity
+--  ------  ------------
+1   키보드     1.5         
+2   마우스     2.0         
+3   모니터     1.0         
+4   헤드셋     1.5         
+5   스피커     1.5         
+6   웹캠      1.0         
+7   USB 허브  2.5         
+9   마우스패드   2.0         
+
+
+-- 서브쿼리 1개
+-- 전체 상품의 평균 가격보다 비싼 상품을 조회한다.
+SELECT
+    id,
+    name,
+    price
+FROM products
+WHERE price > (
+    SELECT AVG(price)
+    FROM products
+);
+id  name  price  
+--  ----  -------
+3   모니터   250000 
+8   노트북   1200000
+
+
+-- 데이터 수정 및 삭제 2개
+-- 키보드 가격을 50000원에서 55000원으로 변경한다.
+UPDATE products
+SET price = 55000
+WHERE id = 1;
+
+-- 변경 결과 확인
+SELECT *
+FROM products
+WHERE id = 1;
+id  name  price  stock
+--  ----  -----  -----
+1   키보드   55000  100  
+
+-- 대기 중인 주문 9번의 주문 상세 데이터를 삭제한다.
+DELETE FROM order_items
+WHERE id = 15;
+
+-- 삭제 결과 확인 (0이면 삭제 완료)
+SELECT COUNT(*) AS remaining_count
+FROM order_items
+WHERE id = 15;
+remaining_count
+---------------
+0              
+
+
+-- 인덱스 1개
+-- 상품 이름을 기준으로 검색할 때 조회 효율을 높이기 위해 인덱스를 생성한다.
+CREATE INDEX IF NOT EXISTS idx_products_name
+ON products(name);
+
+-- SQLite 전용 문법: 인덱스 생성 확인
+PRAGMA index_list(products);
+seq  name               unique  origin  partial
+---  -----------------  ------  ------  -------
+0    idx_products_name  0       c       0      
+
+-- SQLite 실행 계획 확인
+EXPLAIN QUERY PLAN
+SELECT *
+FROM products
+WHERE name = '키보드';
+QUERY PLAN
+`--SEARCH products USING INDEX idx_products_name (name=?)

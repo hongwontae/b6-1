@@ -1,0 +1,20 @@
+1. sqlite3 shopping.db
+2. .databases
+3. .quit
+
+4. 프로젝트 파일 구성
+    b6-1
+    ├── shopping.db
+    ├── 01_schema.sql (테이블 구조 정의)
+    ├── 02_seed.sql (샘플 데이터 입력)
+    ├── 03_queries.sql (핵심 쿼리 15개)
+    └── results/
+
+
+5. SQLite 사용 시 주의사항
+    5-1. SQLite에서는 외래 키 제약조건이 연결마다 활성화되어 있는지 확인해야 합니다.
+    5-2. PRAGMA foreign_keys = ON;
+    5-3. PRAGMA foreign_keys;
+        => 1이 출력되면 활성화된 상태입니다.
+        => FK 검증이 필수이므로 중요합니다.
+        
