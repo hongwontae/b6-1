@@ -4,7 +4,7 @@ PRAGMA foreign_keys = ON;
 -- 기본 조회 4개
 -- 전체 상품 정보를 조회한다.
 SELECT *
-FROM products;
+FROM products;  
 
 -- 가격이 50000원 이상인 상품을 조회한다.
 SELECT *
