@@ -1,0 +1,13 @@
+1. PRAGMA foreign_keys = ON;
+    => 제약조건 설정
+
+2. PRAGMA foreign_keys;
+    => foreign_keys 1 -> 이게 나와야 함
+
+3. 존재하지 않는 회원을 참조하는 주문 생성 시도
+    INSERT INTO orders (id, member_id, status)
+    VALUES (999, 999, 'PENDING');
+    => FOREIGN KEY constraint failed
+
+4. PRAGMA foreign_key_check;
+    => 외래 키 무결성 위반 검사
