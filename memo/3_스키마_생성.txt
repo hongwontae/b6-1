@@ -8,8 +8,8 @@
     1-7. PRAGMA foreign_keys; -> 외래 키 활성화 여부 명령어 -> 1이면 활성화
     1-8. PRAGMA foreign_key_list(orders); -> 주문 테이블의 외래 키 확인
     1-9. PRAGMA foreign_key_list(order_items); -> 주문 상세 테이블의 외래 키 확인
-        => .headers on;
-        => .mode column;
+        => .headers on
+        => .mode column
         => PRAGMA foreign_key_list(order_items);
         =>  id  seq  table     from        to  on_update  on_delete  match
             --  ---  --------  ----------  --  ---------  ---------  -----
