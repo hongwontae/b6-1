@@ -1,0 +1,60 @@
+1. sqlite3 shopping.db
+    => sqlite3 프로그램을 프로세스로 실행합니다.
+    => shopping.db 데이터베이스 파일을 엽니다. (파일이 없다면 새로 생성)
+    => SQL문을 입력할 수 있는 대화형 CLI 환경을 제공합니다.
+    => 입력된 SQL문을 SQLite 엔진이 처리합니다.
+
+
+2. .databases
+    => 현재 데이터베이스 연결에 등록된 데이터베이스 목록과 파일 경로를 확인하는 명령어입니다.
+    => main: /Users/dnjsxoghd3121/Desktop/b6-1/shopping.db r/w
+    => main : 기본 데이터베이스의 스키마 이름
+    => /Users/.../shopping.db : 데이터베이스 파일의 절대 경로
+    => r/w : 읽기(Read) 및 쓰기(Write) 가능
+
+
+3. .quit
+    => 프로그램 exit
+
+
+4. PRAGMA foreign_keys = ON;
+    => 제약조건을 활성화시키는 명령어입니다.
+    => 쉽게 말하면 데이터를 추가, 수정, 삭제할 떄 외래 키 제약조건을 적용하여 참조 무결성을 보장합니다.
+    => 아직 스키마를 만들지 않았지만 프로그램 종료까지 활성화되어 있는것이 편리합니다.ㄴ
+
+5. PRAGMA foreign_keys;
+    => 4가 활성화되어 있는지 여부
+    => 0이면 활성 x / 1이면 활성 o
+
+
+6. 스키마 생성
+    => .read 01_schema.sql
+    => .tables : 테이블 목록 확인
+    => .schema : 전체 테이블 구조 확인
+    => .headers on : 조회 결과의 첫 번째 줄에 칼럼 이름을 출력하도록 설정하는 명령어
+    => .mode column : 조회 결과를 칼럼 단위로 정렬하여 표 형태로 출력하도록 설정하는 명령어
+    => PRAGMA foreign_key_list(orders); / PRAGMA foreign_key_list(order_items);
+        -> 외래키 제약 조건을 상세하게 파악할 수 있는 명령어입니다.
+
+
+7. 데이터 INSERT
+    => .bail on
+    => .read 02_seed.sql
+    => PRAGMA foreign_key_check;
+        -> 저장된 데이터 중 외래 키 제약조건을 위반한 데이터가 존재하는지 검사하는 명령어입니다.
+        -> 아무것도 출력 x -> 문제 없음
+
+
+8. 그 다음에 sql문은 천천히 보여주기
+
+
+9. 실제 주문이 들어왔을 때의 처리 과정
+    => orders 테이블에 주문을 생성
+    => INSERT INTO orders (id, member_id, status) VALUES (101, 1, 'PENDING');
+    => 이 시점에서는 101번 주문을 1번 회원이 생성했다는 사실만 저장
+
+    => order_items 테이블에 주문한 상품을 등록
+    => INSERT INTO order_items
+        (order_id, product_id, quantity, unit_price) VALUES (101, 1, 2, 50000), (101, 2, 3, 30000);
+    => 이제 101번 주문에 어떤 상품이 포함되어 있는지 알 수 있게 되는 것입니다.
+    => 실제 애플리케이션에서는 보통 주문 생성과 주문 상세 등록을 하나의 **트랜잭션(Transaction)**으로 처리합니다.

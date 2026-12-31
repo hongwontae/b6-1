@@ -1,0 +1,21 @@
+1. SQL 작성 순서
+    => SELECT (DISTINCT) FROM TABLE_NAME
+        JOIN TABLE_NAME ON CONDDITION
+        WHRER CONDITION
+        GROUP BY COLUMN
+        HAVING G_CONDITION
+        ORDER BY COLUMN
+        LIMIT COUNT;
+
+
+2. SQL 논리적 처리 순서
+    1. FROM
+    2. ON
+    3. JOIN
+    4. WHERE
+    5. GROUP BY
+    6. HAVING
+    7. SELECT
+    8. DISTINCT (중복제거)
+    9. ORDER BY
+    10. LIMIT/OFFSET

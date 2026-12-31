@@ -56,6 +56,9 @@ LEFT JOIN orders AS o
     ON m.id = o.member_id;
 
 -- 회원, 주문, 상품, 주문 상세 정보를 한 번에 조회한다.
+-- o.member_id = m.id -> 누가 주문했는지 파악가능
+-- o.id = oi.order_id -> 어떤 ID의 상품을 주문했는가, 몇 개를 주문했는가?, 구매 당시 단가는 얼마인가?
+-- oi.product_id = p.id -> 상품의 이름까지 알 수 있게 됩니다.
 SELECT
     o.id AS order_id,
     m.name AS member_name,
@@ -77,6 +80,7 @@ ORDER BY o.id, oi.id;
 
 -- 집계 3개
 -- 모든 회원의 주문 기록 횟수를 조회한다.
+-- members는 orders와 1 : n 관계 -> members 같은 이름에 여러 다른 orders가 나올 수 있음 -> 그룹화 근거 충족
 SELECT
     m.id,
     m.name,
@@ -88,6 +92,7 @@ GROUP BY m.id, m.name
 ORDER BY order_count DESC, m.id;
 
 -- 완료된 주문을 기준으로 상품별 총 판매 수량을 조회한다.
+-- 조인 이후 where
 SELECT
     p.id,
     p.name,

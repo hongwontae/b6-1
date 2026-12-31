@@ -81,6 +81,7 @@
             -> TEXT는 선언할 때 문자열의 최대 길이를 지정하지 않습니다. 길이를 제한하고 싶다면 CHECK 제약조건을 사용합니다.
             -> name TEXT NOT NULL CHECK (length(name) <= 30)
             -> NOT NULL : 칼럼을 생략하거나 명시적으로 NULL을 전달하는 경우를 허용하지 않겠다는 의미입니다.
+                -> 칼럼을 생략하면 기본적으로 NULL이 사용되기 때문입니다.
             => length(value) : 문자열이라면 개수를 반환, blob이라면 바이트 반환, 숫자라면 개수로 세어 반환
     
     3-3. email TEXT NOT NULL UNIQUE
